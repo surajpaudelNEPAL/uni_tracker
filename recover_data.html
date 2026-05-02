@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniTracker Data Recovery</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            line-height: 1.6;
+            color: #333;
+        }
+        h1 { color: #2563eb; }
+        .card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        textarea {
+            width: 100%;
+            height: 300px;
+            font-family: monospace;
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        button:hover { background: #1d4ed8; }
+        .error { color: #dc2626; padding: 10px; background: #fee2e2; border-radius: 6px; display: none; }
+        .success { color: #16a34a; padding: 10px; background: #dcfce7; border-radius: 6px; display: none; }
+    </style>
+</head>
+<body>
+    <h1>UniTracker Data Recovery</h1>
+    <p>Use this tool to recover your data from the old version of the extension.</p>
+
+    <div id="status" class="card">
+        <h3>Status</h3>
+        <div id="message">Initializing...</div>
+    </div>
+
+    <div id="data-area" class="card" style="display: none;">
+        <h3>Recovered Data</h3>
+        <p>Copy the JSON data below and paste it into the new "Import Data" feature.</p>
+        <textarea id="output" readonly></textarea>
+        <br>
+        <button id="copy-btn">Copy to Clipboard</button>
+        <div id="copy-msg" class="success" style="margin-top: 10px; display: none;">Copied!</div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const statusDiv = document.getElementById('status');
+            const messageDiv = document.getElementById('message');
+            const dataArea = document.getElementById('data-area');
+            const output = document.getElementById('output');
+            const copyBtn = document.getElementById('copy-btn');
+            const copyMsg = document.getElementById('copy-msg');
+
+            // Attempt to read from storage
+            if (chrome && chrome.storage && chrome.storage.local) {
+                chrome.storage.local.get(null, (items) => {
+                    const universities = items.universities || items.universities_v2 || [];
+
+                    if (Object.keys(items).length === 0) {
+                        messageDiv.innerHTML = 'No data found in local storage.';
+                        messageDiv.style.color = '#dc2626';
+                    } else {
+                        // Try to find university array
+                        let foundData = null;
+                        if (Array.isArray(items.universities)) foundData = items.universities;
+                        else if (Array.isArray(items.universities_v2)) foundData = items.universities_v2;
+                        else foundData = items; // Dump everything if unsure
+
+                        messageDiv.innerHTML = `Found ${Object.keys(items).length} storage keys. Data loaded below.`;
+                        messageDiv.style.color = '#16a34a';
+
+                        output.value = JSON.stringify(foundData, null, 2);
+                        dataArea.style.display = 'block';
+                    }
+                });
+            } else {
+                messageDiv.innerHTML = 'Error: chrome.storage.local API is not available. Make sure you loaded this as an unpacked extension.';
+                messageDiv.style.color = '#dc2626';
+            }
+
+            copyBtn.addEventListener('click', () => {
+                output.select();
+                document.execCommand('copy');
+                copyMsg.style.display = 'block';
+                setTimeout(() => copyMsg.style.display = 'none', 2000);
+            });
+        });
+    </script>
+</body>
+</html>

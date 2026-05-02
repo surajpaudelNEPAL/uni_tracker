@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "UniFocus Pro: Application Tracker",
+  "version": "2.0.0",
+  "description": "Track university applications with modern React + TypeScript architecture.",
+  "permissions": ["storage", "identity"],
+  "oauth2": {
+    "client_id": "880623389337-9tbp2l34bkb82dqo1qefbapgqi3u72ca.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/userinfo.email",
+      "https://www.googleapis.com/auth/userinfo.profile",
+      "https://www.googleapis.com/auth/calendar.events"
+    ]
+  },
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  },
+  "action": {
+    "default_popup": "index.html",
+    "default_icon": {
+      "16": "icon.png",
+      "48": "icon.png",
+      "128": "icon.png"
+    }
+  },
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  }
+}

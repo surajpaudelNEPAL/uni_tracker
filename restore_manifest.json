@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "UniTracker Data Recovery",
+  "version": "1.0",
+  "description": "Temporary extension to recover data from local storage.",
+  "permissions": ["storage"],
+  "action": {
+    "default_popup": "recover_data.html"
+  }
+}
